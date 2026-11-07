@@ -52,7 +52,15 @@ def prepare(stem: str) -> tuple[np.ndarray, np.ndarray]:
     w, h = im.size
     scale = 256.0 / max(w, h)
     nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
-    image = np.asarray(im.resize((nw, nh), Image.BILINEAR), dtype=np.float64) / 255.0
+    # Resize in floating point: quantizing the bilinear result back to 8-bit
+    # would be an unnecessary intermediate quantization.
+    image_float = np.asarray(im, dtype=np.float64) / 255.0
+    image = np.asarray(
+        Image.fromarray(image_float.astype(np.float32), mode="F").resize(
+            (nw, nh), Image.BILINEAR
+        ),
+        dtype=np.float64,
+    )
     mask = np.asarray(ma.resize((nw, nh), Image.NEAREST)) > 0
     canvas = np.zeros((256, 256), dtype=np.float64)
     tmask = np.zeros((256, 256), dtype=bool)
