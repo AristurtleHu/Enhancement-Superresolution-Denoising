@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated submission archive (rebuild with zip)
+EE180-*-hw2.zip
+
+# OS/editor
+.DS_Store
