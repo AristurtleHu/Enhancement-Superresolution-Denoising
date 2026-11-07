@@ -262,9 +262,9 @@ matter.
 
 The supplied images and masks were already rotated 90 degrees clockwise. Each
 pair was resized with preserved aspect ratio to fit a $256\times256$ canvas
-and centered with zero padding. The image used bilinear resizing and
-the mask used nearest-neighbor resizing; images were converted to $[0,1]$ and
-masks kept binary. Table 3 gives the prepared sizes.
+and centered with zero padding. The image was converted to floating point in
+$[0,1]$ and resized with bilinear interpolation without intermediate 8-bit
+quantization; the mask used nearest-neighbor resizing and was kept binary. Table 3 gives the prepared sizes.
 
 Table 3. Q3 preparation: original size, content size after aspect-preserving
 resize, and zero padding on each side of the $256\times256$ canvas.
@@ -329,7 +329,7 @@ where $\nabla^2$ is the four-neighbor Laplacian
 $[[0,1,0],[1,-4,1],[0,1,0]]$ applied with reflect boundary handling; $\beta_B=1$
 means identical boundary structure and lower values mean stronger boundary
 change. The region sizes are $|R_{in}|=1459$--$2101$,
-$|R_{out}|=1966$--$2445$, and $|B|=1331$--$1690$ pixels.
+$|R_{out}|=1967$--$2445$, and $|B|=1331$--$1690$ pixels.
 
 ![Evaluation regions on the prepared canvas: red $R_{in}$, blue
 $R_{out}$, green band $B$, yellow $R_{ENL}$.](image/q3_regions.png){width=6.3in}
@@ -341,42 +341,43 @@ original image in the same case; for the original it is 1 by definition.
 
 | Case | Method | ENL | CNR | $\beta_B$ |
 |:---|:---|---:|---:|---:|
-| case01 | Original | 245.39 | 0.6996 | 1.0000 |
-| case01 | Gaussian | 332.49 | 0.7184 | 0.8800 |
-| case01 | Bilateral | 359.24 | 0.7080 | 0.9702 |
-| case01 | SRAD | 362.80 | 0.7075 | 0.9158 |
-| case02 | Original | 219.65 | 0.5740 | 1.0000 |
-| case02 | Gaussian | 574.57 | 0.6300 | 0.8705 |
-| case02 | Bilateral | 677.94 | 0.5986 | 0.9679 |
-| case02 | SRAD | 643.58 | 0.5907 | 0.9752 |
-| case03 | Original | 153.38 | 0.8029 | 1.0000 |
-| case03 | Gaussian | 280.40 | 0.8709 | 0.8602 |
-| case03 | Bilateral | 377.75 | 0.8198 | 0.9749 |
-| case03 | SRAD | 335.60 | 0.8289 | 0.9462 |
+| case01 | Original | 243.75 | 0.7006 | 1.0000 |
+| case01 | Gaussian | 330.39 | 0.7194 | 0.8816 |
+| case01 | Bilateral | 356.65 | 0.7091 | 0.9701 |
+| case01 | SRAD | 360.84 | 0.7086 | 0.9162 |
+| case02 | Original | 221.78 | 0.5746 | 1.0000 |
+| case02 | Gaussian | 576.37 | 0.6303 | 0.8716 |
+| case02 | Bilateral | 675.20 | 0.5990 | 0.9678 |
+| case02 | SRAD | 648.88 | 0.5912 | 0.9754 |
+| case03 | Original | 154.03 | 0.8041 | 1.0000 |
+| case03 | Gaussian | 279.98 | 0.8721 | 0.8606 |
+| case03 | Bilateral | 377.16 | 0.8210 | 0.9750 |
+| case03 | SRAD | 334.53 | 0.8300 | 0.9463 |
 
 Table 5. Arithmetic mean over the three cases.
 
 | Method | ENL | CNR | $\beta_B$ |
 |:---|---:|---:|---:|
-| Original | 206.14 | 0.6922 | 1.0000 |
-| Gaussian | 395.82 | 0.7398 | 0.8702 |
-| Bilateral | 471.64 | 0.7088 | 0.9710 |
-| SRAD | 447.33 | 0.7091 | 0.9457 |
+| Original | 206.52 | 0.6931 | 1.0000 |
+| Gaussian | 395.58 | 0.7406 | 0.8713 |
+| Bilateral | 469.67 | 0.7097 | 0.9710 |
+| SRAD | 448.09 | 0.7100 | 0.9460 |
 
 All three methods increase ENL in every case. Averaged over cases, ENL rises
-from 206.1 to 395.8 (Gaussian, $+92.0\%$), 471.6 (bilateral, $+128.8\%$), and
-447.3 (SRAD, $+117.0\%$). Bilateral has the highest mean ENL; SRAD is
-marginally higher in case 01, while bilateral leads in cases 02 and 03. CNR increases only modestly: from 0.692 to
-0.740 (Gaussian, $+6.9\%$), 0.709 (bilateral, $+2.4\%$), and 0.709 (SRAD,
-$+2.4\%$). Boundary similarity separates the methods more clearly: Gaussian
-drops to 0.870, SRAD to 0.946, and bilateral to 0.971. Bilateral has the
-highest $\beta$ in cases 01 and 03; in case 02 SRAD is marginally higher
-(0.975 vs 0.968). Gaussian always has the lowest $\beta$.
+from 206.5 to 395.6 (Gaussian, $+91.5\%$), 469.7 (bilateral, $+127.4\%$), and
+448.1 (SRAD, $+117.0\%$). Bilateral has the highest mean ENL; SRAD is
+marginally higher in case 01, while bilateral leads in cases 02 and 03. CNR
+increases only modestly: from 0.693 to 0.741 (Gaussian, $+6.9\%$), 0.710
+(bilateral, $+2.4\%$), and 0.710 (SRAD, $+2.4\%$). Boundary similarity
+separates the methods more clearly: Gaussian drops to 0.871, SRAD to 0.946,
+and bilateral to 0.971. Bilateral has the highest $\beta$ in cases 01 and 03;
+in case 02 SRAD is marginally higher (0.975 vs 0.968). Gaussian always has the
+lowest $\beta$.
 
 The per-case spread is substantial. Case 02 has the lowest original CNR and the
-largest ENL gains (Gaussian $+161.6\%$, bilateral $+208.6\%$, SRAD
-$+193.0\%$), whereas case 03 has the highest original CNR and smaller relative
-gains (Gaussian $+82.8\%$, bilateral $+146.3\%$, SRAD $+118.8\%$). The fixed
+largest ENL gains (Gaussian $+159.9\%$, bilateral $+204.4\%$, SRAD
+$+192.6\%$), whereas case 03 has the highest original CNR and smaller relative
+gains (Gaussian $+81.8\%$, bilateral $+144.9\%$, SRAD $+117.2\%$). The fixed
 parameter set therefore does not produce the same balance on every image.
 
 ![case01: original, Gaussian, bilateral, and SRAD results with ENL,
@@ -432,13 +433,13 @@ three is adequate; bilateral and SRAD are preferable because they reduce
 speckle without pulling in intensities from neighboring tissue, whereas
 Gaussian blurs across boundaries if the ROI is close to one. The reported mean
 is a display intensity in $[0,1]$, not a calibrated echo amplitude, and the
-already high original ENL (153--245) suggests that these images have
+already high original ENL (154--244) suggests that these images have
 been processed before delivery; absolute ENL values should not be compared with
 raw speckle literature, only relative changes.
 
 **Use 2: delineating a weak anatomical boundary.** This task needs edge
 contrast and edge localization, not just region statistics. CNR suggests
-Gaussian, but its $\beta=0.870$ and its edge residuals show that it broadens
+Gaussian, but its $\beta=0.871$ and its edge residuals show that it broadens
 and shifts boundaries, which is the opposite of what a weak boundary needs.
 Bilateral has the best boundary preservation (mean $\beta=0.971$) and is the
 best choice of the three, with SRAD a close second ($0.946$) when speckle is

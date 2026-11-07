@@ -16,6 +16,6 @@ provided reference implementation and is used unchanged.
 Key conventions: Q1 applies all transforms in floating point and quantizes
 to 8-bit for the histogram statistics and the 256-bin HE CDF; Q2 uses the specified
 `u = (x + 0.5) / 4 - 0.5` mapping with edge replication and no intermediate
-quantization; Q3 uses bilinear image resizing, nearest-neighbor mask resizing,
+quantization; Q3 uses floating-point bilinear image resizing, nearest-neighbor mask resizing,
 zero padding, a radius-9 bilateral filter with `sigma_spatial=3` and
 `sigma_color=0.03`, and a four-neighbor Laplacian with reflect boundaries.
